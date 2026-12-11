@@ -1,0 +1,1 @@
+Put gallery-01.jpg through gallery-06.jpg and background-song.mp3 in this folder. See README.md.
