@@ -55,3 +55,44 @@ document.getElementById("rsvpForm").addEventListener("submit", event => {
   }
   window.location.href = `mailto:${RSVP_EMAIL}?subject=${subject}&body=${body}`;
 });
+
+// Music starts after the visitor taps the button because browsers block autoplay with sound.
+const weddingAudio = document.getElementById("weddingAudio");
+const musicToggle = document.getElementById("musicToggle");
+const musicLabel = document.getElementById("musicLabel");
+musicToggle.addEventListener("click", async () => {
+  if (weddingAudio.paused) {
+    try {
+      await weddingAudio.play();
+      musicToggle.classList.add("is-playing");
+      musicToggle.setAttribute("aria-pressed", "true");
+      musicLabel.textContent = "Pause our song";
+    } catch (error) {
+      musicLabel.textContent = "Add your MP3 song";
+      alert("Please add your music file as assets/background-song.mp3, then refresh the website.");
+    }
+  } else {
+    weddingAudio.pause();
+    musicToggle.classList.remove("is-playing");
+    musicToggle.setAttribute("aria-pressed", "false");
+    musicLabel.textContent = "Play our song";
+  }
+});
+
+// Tap a gallery photo to open it in a full-screen lightbox.
+const galleryLightbox = document.getElementById("galleryLightbox");
+const lightboxImage = document.getElementById("lightboxImage");
+document.querySelectorAll(".gallery-item").forEach(item => {
+  item.addEventListener("click", () => {
+    const img = item.querySelector("img");
+    if (!img || img.style.display === "none" || !img.complete || img.naturalWidth === 0) {
+      alert("Add your photograph to the assets folder using the matching gallery filename.");
+      return;
+    }
+    lightboxImage.src = img.src;
+    lightboxImage.alt = img.alt;
+    galleryLightbox.showModal();
+  });
+});
+galleryLightbox.querySelector(".lightbox-close").addEventListener("click", () => galleryLightbox.close());
+galleryLightbox.addEventListener("click", event => { if (event.target === galleryLightbox) galleryLightbox.close(); });

@@ -17,7 +17,7 @@
     <a class="brand" href="#home">N <span>&</span> A</a>
     <button class="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
     <nav class="navigation">
-      <a href="#invitation">Invitation</a><a href="#celebrations">Celebrations</a><a href="#venue">Venue</a><a href="#rsvp">RSVP</a>
+      <a href="#invitation">Invitation</a><a href="#celebrations">Celebrations</a><a href="#gallery">Gallery</a><a href="#venue">Venue</a><a href="#rsvp">RSVP</a>
     </nav>
   </header>
 
@@ -65,7 +65,20 @@
       <p class="date-note">The ceremony dates above are reproduced from the supplied invitation card.</p>
     </section>
 
-    <section class="section countdown-section">
+
+    <section class="section gallery-section" id="gallery">
+      <div class="section-heading reveal"><p class="eyebrow">A few moments to remember</p><h2 class="script">Our Photo Gallery</h2><div class="gold-rule"><span>❧</span></div><p class="gallery-intro">A collection of memories from our journey together.</p></div>
+      <div class="gallery-grid">
+        <button class="gallery-item reveal" type="button" aria-label="Open photograph 1"><img src="assets/gallery-01.jpg" alt="Nancy and Alwyn, photograph 1" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><span class="gallery-placeholder">Add photo 01</span></button>
+        <button class="gallery-item reveal" type="button" aria-label="Open photograph 2"><img src="assets/gallery-02.jpg" alt="Nancy and Alwyn, photograph 2" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><span class="gallery-placeholder">Add photo 02</span></button>
+        <button class="gallery-item reveal" type="button" aria-label="Open photograph 3"><img src="assets/gallery-03.jpg" alt="Nancy and Alwyn, photograph 3" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><span class="gallery-placeholder">Add photo 03</span></button>
+        <button class="gallery-item reveal" type="button" aria-label="Open photograph 4"><img src="assets/gallery-04.jpg" alt="Nancy and Alwyn, photograph 4" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><span class="gallery-placeholder">Add photo 04</span></button>
+        <button class="gallery-item reveal" type="button" aria-label="Open photograph 5"><img src="assets/gallery-05.jpg" alt="Nancy and Alwyn, photograph 5" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><span class="gallery-placeholder">Add photo 05</span></button>
+        <button class="gallery-item reveal" type="button" aria-label="Open photograph 6"><img src="assets/gallery-06.jpg" alt="Nancy and Alwyn, photograph 6" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><span class="gallery-placeholder">Add photo 06</span></button>
+      </div>
+      <dialog class="lightbox" id="galleryLightbox"><button class="lightbox-close" type="button" aria-label="Close photo">×</button><img id="lightboxImage" alt="Expanded wedding photograph"></dialog>
+    </section>
+\n    <section class="section countdown-section">
       <p class="eyebrow reveal">The celebration begins in</p><h2 class="script reveal">Counting down to forever</h2>
       <div class="countdown reveal" aria-label="Countdown to January 27, 2027 at 8 PM">
         <div><strong id="days">--</strong><span>Days</span></div><div><strong id="hours">--</strong><span>Hours</span></div><div><strong id="minutes">--</strong><span>Minutes</span></div><div><strong id="seconds">--</strong><span>Seconds</span></div>

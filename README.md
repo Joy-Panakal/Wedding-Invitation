@@ -23,3 +23,13 @@ Open `index.html` in a browser. For a local development server, use the VS Code 
 - The map button opens a Google Maps search for the venue.
 - RSVP uses the visitor's email application to prepare a message. It does not store guest data on a server.
 - All text and dates are reproduced from the supplied invitation. Please proofread before sharing publicly.
+
+
+## Add the photo gallery
+Add up to six JPG photographs inside `assets` using these exact names: `gallery-01.jpg` through `gallery-06.jpg`. The gallery is responsive and photos open in a lightbox.
+
+## Add background music
+Add your MP3 to `assets` and name it `background-song.mp3`. The floating Play our song button starts and pauses it, and the track loops. Browsers generally block autoplay with sound until a visitor taps a control, so the visitor must press Play. Only use music you have permission to share publicly.
+
+## Publish your changes
+Upload the updated `index.html`, `styles.css`, `script.js`, and `README.md` to your existing GitHub repository. Upload your photos and MP3 into its `assets` folder. Commit to `main`; Vercel will automatically redeploy.
