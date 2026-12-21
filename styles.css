@@ -1,4 +1,4 @@
-:root{--emerald:#0d3b2e;--gold:#c9a96a;--ivory:#fbf7ec;--beige:#efe6d3;--sage:#8fa58e;--ink:#23332c}
+:root{--emerald:#a94f62;--gold:#c9a96a;--ivory:#fbf7ec;--beige:#efe6d3;--sage:#8fa58e;--ink:#23332c}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{font:300 1rem/1.7 Montserrat,sans-serif;color:var(--ink);background:var(--ivory);text-align:center;overflow-x:hidden}
