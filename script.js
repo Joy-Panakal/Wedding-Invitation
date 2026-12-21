@@ -44,39 +44,78 @@ navigation.querySelectorAll("a").forEach(link => link.addEventListener("click", 
   menuToggle.setAttribute("aria-expanded", "false");
 }));
 
-// Gallery lightbox with prev/next buttons, keyboard arrows, and swipe support.
-const galleryItems = [...document.querySelectorAll(".gallery-item")];
+// Gallery slider: native scrolling gives smooth sliding and touch swipe.
+const track = document.querySelector(".gallery-track");
+const dots = document.querySelector(".gallery-dots");
 const galleryLightbox = document.getElementById("galleryLightbox");
 const lightboxImage = document.getElementById("lightboxImage");
-let currentPhoto = 0;
+const TOTAL = 6;
+let currentSlide, activeSlide = 0;
 
-function showPhoto(index) {
-  currentPhoto = (index + galleryItems.length) % galleryItems.length;
-  const img = galleryItems[currentPhoto].querySelector("img");
+const go = i => {
+  activeSlide = (i + TOTAL) % TOTAL;
+  track.scrollTo({ left: activeSlide * track.clientWidth });
+  mark();
+};
+const mark = () => [...dots.children].forEach((d, i) => d.setAttribute("aria-current", i === activeSlide));
+
+for (let n = 1; n <= TOTAL; n++) {
+  const slide = document.createElement("button");
+  const img = new Image();
+  slide.type = "button";
+  img.alt = `Nancy and Alwyn, photo ${n}`;
+  img.loading = "lazy";
+  img.onerror = () => { slide.disabled = true; slide.textContent = "Photo coming soon"; };
+  img.src = `assets/gallery/gallery-0${n}.jpg`;
+  slide.append(img);
+  slide.onclick = () => { showPhoto(slide); galleryLightbox.showModal(); };
+  track.append(slide);
+
+  const dot = document.createElement("button");
+  dot.type = "button";
+  dot.setAttribute("aria-label", `Go to photo ${n}`);
+  dot.onclick = () => go(n - 1);
+  dots.append(dot);
+}
+mark();
+
+document.querySelectorAll(".gallery-arrow").forEach(b => b.onclick = () => go(activeSlide + Number(b.dataset.dir)));
+track.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") { e.preventDefault(); go(activeSlide - 1); }
+  if (e.key === "ArrowRight") { e.preventDefault(); go(activeSlide + 1); }
+});
+let settle;
+track.addEventListener("scroll", () => {
+  clearTimeout(settle);
+  settle = setTimeout(() => { activeSlide = Math.round(track.scrollLeft / track.clientWidth); mark(); }, 100);
+});
+addEventListener("resize", () => go(activeSlide));
+
+function showPhoto(slide) {
+  currentSlide = slide;
+  const img = slide.querySelector("img");
   lightboxImage.src = img.src;
   lightboxImage.alt = img.alt;
 }
-
-galleryItems.forEach((item, index) => {
-  item.addEventListener("click", () => {
-    showPhoto(index);
-    galleryLightbox.showModal();
-  });
-});
+function stepPhoto(dir) {
+  const list = [...track.querySelectorAll("button:not(:disabled)")];
+  showPhoto(list[(list.indexOf(currentSlide) + dir + list.length) % list.length]);
+}
 galleryLightbox.querySelector(".lightbox-close").addEventListener("click", () => galleryLightbox.close());
-galleryLightbox.querySelector(".lightbox-prev").addEventListener("click", () => showPhoto(currentPhoto - 1));
-galleryLightbox.querySelector(".lightbox-next").addEventListener("click", () => showPhoto(currentPhoto + 1));
+galleryLightbox.querySelector(".lightbox-prev").addEventListener("click", () => stepPhoto(-1));
+galleryLightbox.querySelector(".lightbox-next").addEventListener("click", () => stepPhoto(1));
 galleryLightbox.addEventListener("click", event => { if (event.target === galleryLightbox) galleryLightbox.close(); });
 galleryLightbox.addEventListener("keydown", event => {
-  if (event.key === "ArrowLeft") showPhoto(currentPhoto - 1);
-  if (event.key === "ArrowRight") showPhoto(currentPhoto + 1);
+  if (event.key === "ArrowLeft") stepPhoto(-1);
+  if (event.key === "ArrowRight") stepPhoto(1);
 });
 let touchStartX = 0;
 galleryLightbox.addEventListener("touchstart", event => { touchStartX = event.touches[0].clientX; }, { passive: true });
 galleryLightbox.addEventListener("touchend", event => {
   const dx = event.changedTouches[0].clientX - touchStartX;
-  if (Math.abs(dx) > 50) showPhoto(currentPhoto + (dx < 0 ? 1 : -1));
+  if (Math.abs(dx) > 50) stepPhoto(dx < 0 ? 1 : -1);
 });
+galleryLightbox.addEventListener("close", () => go([...track.children].indexOf(currentSlide)));
 
 // Music: try to play on opening; fallback to first tap/click/keypress if blocked by browser.
 const weddingAudio = document.getElementById("weddingAudio");
