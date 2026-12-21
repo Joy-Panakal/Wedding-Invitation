@@ -1,128 +1,125 @@
-// Countdown: the +05:30 offset fixes the target to IST on every device
-const target = Date.parse('2027-01-27T16:30:00+05:30');
-function tick() {
-  const s = Math.max(0, Math.floor((target - Date.now()) / 1000));
-  const v = { d: Math.floor(s / 86400), h: Math.floor(s / 3600) % 24, m: Math.floor(s / 60) % 60, s: s % 60 };
-  for (const k in v) document.querySelector(`[data-unit="${k}"]`).textContent = String(v[k]).padStart(2, '0');
-  if (!s) document.getElementById('count-title').textContent = 'The celebration has begun';
+// Countdown target fixed to IST (Holy Mass: 27 January 2027 at 4:30 PM).
+const weddingDate = Date.parse("2027-01-27T16:30:00+05:30");
+const countdownIds = ["days", "hours", "minutes", "seconds"];
+function updateCountdown() {
+  const distance = weddingDate - Date.now();
+  const values = distance <= 0 ? [0, 0, 0, 0] : [
+    Math.floor(distance / 86400000),
+    Math.floor((distance % 86400000) / 3600000),
+    Math.floor((distance % 3600000) / 60000),
+    Math.floor((distance % 60000) / 1000)
+  ];
+  countdownIds.forEach((id, index) => {
+    const node = document.getElementById(id);
+    if (node) node.textContent = String(values[index]).padStart(2, "0");
+  });
+  if (distance <= 0) {
+    const title = document.getElementById("countTitle");
+    if (title) title.textContent = "The celebration has begun";
+  }
 }
-tick();
-setInterval(tick, 1000);
+updateCountdown();
+setInterval(updateCountdown, 1000);
 
-// Gallery slider: native scrolling gives smooth sliding and touch swipe
-const track = document.querySelector('.os-track');
-const dots = document.querySelector('.os-dots');
-const box = document.querySelector('.os-box');
-const big = box.querySelector('img');
-const TOTAL = 6;
-let current, active = 0;
+// Reveal sections as they enter the viewport.
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("visible");
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll(".reveal").forEach(el => revealObserver.observe(el));
 
-const go = i => {
-  active = (i + TOTAL) % TOTAL;
-  track.scrollTo({ left: active * track.clientWidth }); // CSS controls smoothness
-  mark();
+// Mobile navigation.
+const menuToggle = document.querySelector(".menu-toggle");
+const navigation = document.querySelector(".navigation");
+menuToggle.addEventListener("click", () => {
+  const isOpen = navigation.classList.toggle("open");
+  menuToggle.setAttribute("aria-expanded", String(isOpen));
+});
+navigation.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
+  navigation.classList.remove("open");
+  menuToggle.setAttribute("aria-expanded", "false");
+}));
+
+// Gallery lightbox with prev/next buttons, keyboard arrows, and swipe support.
+const galleryItems = [...document.querySelectorAll(".gallery-item")];
+const galleryLightbox = document.getElementById("galleryLightbox");
+const lightboxImage = document.getElementById("lightboxImage");
+let currentPhoto = 0;
+
+function showPhoto(index) {
+  currentPhoto = (index + galleryItems.length) % galleryItems.length;
+  const img = galleryItems[currentPhoto].querySelector("img");
+  lightboxImage.src = img.src;
+  lightboxImage.alt = img.alt;
+}
+
+galleryItems.forEach((item, index) => {
+  item.addEventListener("click", () => {
+    showPhoto(index);
+    galleryLightbox.showModal();
+  });
+});
+galleryLightbox.querySelector(".lightbox-close").addEventListener("click", () => galleryLightbox.close());
+galleryLightbox.querySelector(".lightbox-prev").addEventListener("click", () => showPhoto(currentPhoto - 1));
+galleryLightbox.querySelector(".lightbox-next").addEventListener("click", () => showPhoto(currentPhoto + 1));
+galleryLightbox.addEventListener("click", event => { if (event.target === galleryLightbox) galleryLightbox.close(); });
+galleryLightbox.addEventListener("keydown", event => {
+  if (event.key === "ArrowLeft") showPhoto(currentPhoto - 1);
+  if (event.key === "ArrowRight") showPhoto(currentPhoto + 1);
+});
+let touchStartX = 0;
+galleryLightbox.addEventListener("touchstart", event => { touchStartX = event.touches[0].clientX; }, { passive: true });
+galleryLightbox.addEventListener("touchend", event => {
+  const dx = event.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(dx) > 50) showPhoto(currentPhoto + (dx < 0 ? 1 : -1));
+});
+
+// Music: try to play on opening; fallback to first tap/click/keypress if blocked by browser.
+const weddingAudio = document.getElementById("weddingAudio");
+const musicToggle = document.getElementById("musicToggle");
+const musicLabel = document.getElementById("musicLabel");
+const setMusicState = (playing, text) => {
+  musicToggle.classList.toggle("is-playing", playing);
+  musicToggle.setAttribute("aria-pressed", String(playing));
+  musicLabel.textContent = text;
 };
-const mark = () => [...dots.children].forEach((d, i) => d.setAttribute('aria-current', i === active));
+const gestures = ["click", "touchend", "keydown"];
+let stopped = false;
 
-for (let n = 1; n <= TOTAL; n++) {
-  const slide = document.createElement('button');
-  const img = new Image();
-  slide.type = 'button';
-  img.alt = `Nancy and Alwyn, photo ${n}`;
-  img.loading = 'lazy';
-  img.onerror = () => { slide.disabled = true; slide.textContent = 'Photo coming soon'; };
-  img.src = `assets/gallery/gallery-0${n}.jpg`;
-  slide.append(img);
-  slide.onclick = () => { show(slide); box.showModal(); };
-  track.append(slide);
-
-  const dot = document.createElement('button');
-  dot.type = 'button';
-  dot.setAttribute('aria-label', `Go to photo ${n}`);
-  dot.onclick = () => go(n - 1);
-  dots.append(dot);
-}
-mark();
-
-document.querySelectorAll('.os-arrow').forEach(b => b.onclick = () => go(active + Number(b.dataset.dir)));
-track.addEventListener('keydown', e => {
-  if (e.key === 'ArrowLeft') { e.preventDefault(); go(active - 1); }
-  if (e.key === 'ArrowRight') { e.preventDefault(); go(active + 1); }
+const startMusic = () => weddingAudio.play().catch(err => {
+  if (err.name !== "NotAllowedError") setMusicState(false, "Music unavailable");
 });
-// Update the dots after a swipe, once scrolling settles
-let settle;
-track.addEventListener('scroll', () => {
-  clearTimeout(settle);
-  settle = setTimeout(() => { active = Math.round(track.scrollLeft / track.clientWidth); mark(); }, 100);
-});
-addEventListener('resize', () => go(active));
-
-function show(slide) {
-  current = slide;
-  const img = slide.querySelector('img');
-  big.src = img.src;
-  big.alt = img.alt;
-}
-function step(dir) {
-  const list = [...track.querySelectorAll('button:not(:disabled)')];
-  show(list[(list.indexOf(current) + dir + list.length) % list.length]);
-}
-box.addEventListener('click', e => {
-  const act = e.target.dataset.act;
-  if (act === 'prev') step(-1);
-  else if (act === 'next') step(1);
-  else if (act === 'close' || e.target === box) box.close();
-});
-box.addEventListener('keydown', e => {
-  if (e.key === 'ArrowLeft') step(-1);
-  if (e.key === 'ArrowRight') step(1);
-});
-let startX;
-box.addEventListener('touchstart', e => startX = e.touches[0].clientX, { passive: true });
-box.addEventListener('touchend', e => {
-  const dx = e.changedTouches[0].clientX - startX;
-  if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
-});
-box.addEventListener('close', () => go([...track.children].indexOf(current)));
-
-// Music: play on opening. If the browser blocks that, start at the visitor's first tap.
-const song = document.getElementById('song');
-const btn = document.querySelector('.os-music');
-const label = btn.querySelector('span');
-const state = (playing, text) => { btn.setAttribute('aria-pressed', playing); label.textContent = text; };
-const gestures = ['click', 'touchend', 'keydown'];
-let stopped = false; // true once the visitor taps Stop
-
-const start = () => song.play().catch(err => {
-  if (err.name !== 'NotAllowedError') state(false, 'Music unavailable');
-});
-const firstTap = e => { if (!stopped && !btn.contains(e.target)) start(); };
-const forget = () => gestures.forEach(g => document.removeEventListener(g, firstTap, true));
+const firstTap = event => { if (!stopped && !musicToggle.contains(event.target)) startMusic(); };
+const clearGestures = () => gestures.forEach(g => document.removeEventListener(g, firstTap, true));
 gestures.forEach(g => document.addEventListener(g, firstTap, true));
 
-song.addEventListener('playing', () => { forget(); state(true, 'Stop music'); });
-song.addEventListener('pause', () => state(false, 'Play music'));
-song.addEventListener('error', () => state(false, 'Music unavailable'));
-btn.addEventListener('click', () => {
-  if (song.error) song.load();
-  if (song.paused) { stopped = false; start(); }
-  else { stopped = true; forget(); song.pause(); }
+weddingAudio.addEventListener("playing", () => { clearGestures(); setMusicState(true, "Stop music"); });
+weddingAudio.addEventListener("pause", () => setMusicState(false, "Play music"));
+weddingAudio.addEventListener("error", () => setMusicState(false, "Music unavailable"));
+musicToggle.addEventListener("click", () => {
+  if (weddingAudio.error) weddingAudio.load();
+  if (weddingAudio.paused) { stopped = false; startMusic(); }
+  else { stopped = true; clearGestures(); weddingAudio.pause(); }
 });
-start();
+startMusic();
 
-// Cover overlay: one tap unlocks audio reliably on mobile browsers
-const cover = document.getElementById('cover');
-const openBtn = document.querySelector('.os-open');
+// Cover overlay: one tap unlocks audio reliably on mobile browsers.
+const cover = document.getElementById("cover");
+const openBtn = document.getElementById("openInvitation");
 if (cover && openBtn) {
-  openBtn.addEventListener('click', () => {
+  openBtn.addEventListener("click", () => {
     stopped = false;
-    if (song.paused) start();
-    cover.classList.add('is-open');
-    cover.setAttribute('aria-hidden', 'true');
+    if (weddingAudio.paused) startMusic();
+    cover.classList.add("is-open");
+    cover.setAttribute("aria-hidden", "true");
     openBtn.disabled = true;
-    document.body.classList.remove('os-locked');
-    window.scrollTo({ top: 0, behavior: 'auto' });
-    setTimeout(() => cover.remove(), 650);
+    document.body.classList.remove("is-locked");
+    window.scrollTo({ top: 0, behavior: "auto" });
+    setTimeout(() => cover.remove(), 700);
   });
   openBtn.focus({ preventScroll: true });
 }
